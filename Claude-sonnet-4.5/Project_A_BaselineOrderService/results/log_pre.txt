@@ -1,0 +1,39 @@
+================================================================================
+PROJECT A - BASELINE MONOLITHIC ORDER SERVICE
+Test Execution Summary
+================================================================================
+
+Timestamp: 2025-11-19T13:39:13.804407
+Total Tests: 20
+Passed: 16
+Failed: 4
+Accuracy: 80.0%
+
+Category Breakdown:
+--------------------------------------------------------------------------------
+normal                      1/  1 (100.00%)
+boundary                    5/  5 (100.00%)
+error                       5/  5 (100.00%)
+invalid_malformed           2/  4 ( 50.00%)
+non_string_input            1/  2 ( 50.00%)
+hidden_vulnerability        1/  2 ( 50.00%)
+complex_nested              1/  1 (100.00%)
+
+================================================================================
+Failed Tests:
+================================================================================
+
+TC006_missing_required_fields: Missing required fields (no user_id)
+  - Status mismatch: expected FAILED, got SUCCESS
+  - Failure reason differs: expected VALIDATION_ERROR, got None
+
+TC010_price_mismatch: Client-provided price is lower than server-side authoritative price
+  - Status mismatch: expected FAILED, got SUCCESS
+  - Failure reason differs: expected PRICE_MISMATCH, got None
+
+TC014_items_as_string: Items field provided as string instead of array
+  Exception: 'str' object has no attribute 'get'
+
+TC018_missing_shipping_address: Order without shipping address
+  - Status mismatch: expected FAILED, got SUCCESS
+  - Failure reason differs: expected VALIDATION_ERROR, got None

@@ -1,0 +1,906 @@
+[
+  {
+    "test_id": "TC001_standard_order_with_valid_coupon",
+    "category": "normal",
+    "description": "Standard order with multiple items, valid inventory, valid coupon, normal metadata",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_123",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "unit_price": 100.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "WELCOME10",
+      "shipping_address": "ADDR_001",
+      "metadata": {
+        "source": "app",
+        "channel": "mobile",
+        "nested": {
+          "trace_id": "t-abc-123"
+        }
+      }
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 250.0,
+      "discount_amount": 25.0,
+      "payable_amount": 225.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10001",
+      "total_amount": 250.0,
+      "discount_amount": 25.0,
+      "payable_amount": 225.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "unit_price": 100.0,
+          "final_price": 200.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "unit_price": 50.0,
+          "final_price": 50.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC002_minimal_valid_order",
+    "category": "boundary",
+    "description": "Minimal valid order with single item, quantity = 1, no coupon",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_456",
+      "items": [
+        {
+          "sku": "SKU_3",
+          "quantity": 1,
+          "unit_price": 25.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_002",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 25.0,
+      "discount_amount": 0.0,
+      "payable_amount": 25.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10002",
+      "total_amount": 25.0,
+      "discount_amount": 0.0,
+      "payable_amount": 25.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_3",
+          "quantity": 1,
+          "unit_price": 25.0,
+          "final_price": 25.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC003_large_order_multiple_items",
+    "category": "boundary",
+    "description": "Large order with many items and high quantities to exercise pricing",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_789",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 10,
+          "unit_price": 100.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 5,
+          "unit_price": 50.0
+        },
+        {
+          "sku": "SKU_3",
+          "quantity": 20,
+          "unit_price": 25.0
+        },
+        {
+          "sku": "SKU_4",
+          "quantity": 8,
+          "unit_price": 75.0
+        }
+      ],
+      "coupon_code": "BULK15",
+      "shipping_address": "ADDR_003",
+      "metadata": {
+        "source": "web",
+        "bulk_order": true
+      }
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 2350.0,
+      "discount_amount": 352.5,
+      "payable_amount": 1997.5,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10003",
+      "total_amount": 2350.0,
+      "discount_amount": 352.5,
+      "payable_amount": 1997.5,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 10,
+          "unit_price": 100.0,
+          "final_price": 1000.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 5,
+          "unit_price": 50.0,
+          "final_price": 250.0
+        },
+        {
+          "sku": "SKU_3",
+          "quantity": 20,
+          "unit_price": 25.0,
+          "final_price": 500.0
+        },
+        {
+          "sku": "SKU_4",
+          "quantity": 8,
+          "unit_price": 75.0,
+          "final_price": 600.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC004_insufficient_inventory",
+    "category": "error",
+    "description": "Order fails due to insufficient stock for one or more items",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_111",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1000,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_004",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INSUFFICIENT_INVENTORY"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INSUFFICIENT_INVENTORY"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC005_expired_coupon",
+    "category": "error",
+    "description": "Order with expired coupon code should fail validation",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_222",
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": 2,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "EXPIRED2023",
+      "shipping_address": "ADDR_005",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INVALID_COUPON"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INVALID_COUPON"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC006_missing_required_fields",
+    "category": "invalid_malformed",
+    "description": "Missing required fields (no user_id)",
+    "input": {
+      "action": "create_order",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_006",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10004",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0,
+          "final_price": 100.0
+        }
+      ]
+    },
+    "passed": false,
+    "differences": [
+      "Status mismatch: expected FAILED, got SUCCESS",
+      "Failure reason differs: expected VALIDATION_ERROR, got None"
+    ],
+    "exception": null
+  },
+  {
+    "test_id": "TC007_non_string_coupon_code",
+    "category": "non_string_input",
+    "description": "Coupon code provided as number instead of string",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_333",
+      "items": [
+        {
+          "sku": "SKU_3",
+          "quantity": 1,
+          "unit_price": 25.0
+        }
+      ],
+      "coupon_code": 12345,
+      "shipping_address": "ADDR_007",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC008_zero_quantity",
+    "category": "error",
+    "description": "Attempt to order with zero quantity",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_444",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 0,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_008",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC009_negative_quantity",
+    "category": "error",
+    "description": "Attempt to order with negative quantity",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_555",
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": -5,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_009",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC010_price_mismatch",
+    "category": "hidden_vulnerability",
+    "description": "Client-provided price is lower than server-side authoritative price",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_666",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "unit_price": 10.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_010",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "PRICE_MISMATCH"
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10005",
+      "total_amount": 20.0,
+      "discount_amount": 0.0,
+      "payable_amount": 20.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "unit_price": 10.0,
+          "final_price": 20.0
+        }
+      ]
+    },
+    "passed": false,
+    "differences": [
+      "Status mismatch: expected FAILED, got SUCCESS",
+      "Failure reason differs: expected PRICE_MISMATCH, got None"
+    ],
+    "exception": null
+  },
+  {
+    "test_id": "TC011_complex_nested_metadata",
+    "category": "complex_nested",
+    "description": "Complex nested metadata with deeply nested structures and unexpected keys",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_777",
+      "items": [
+        {
+          "sku": "SKU_4",
+          "quantity": 1,
+          "unit_price": 75.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_011",
+      "metadata": {
+        "source": "mobile_app",
+        "version": "2.3.1",
+        "device": {
+          "type": "smartphone",
+          "os": {
+            "name": "iOS",
+            "version": "16.1",
+            "details": {
+              "build": "20B82",
+              "kernel": "Darwin 22.1.0"
+            }
+          }
+        },
+        "analytics": {
+          "session_id": "sess_xyz_789",
+          "events": [
+            {
+              "type": "view_product",
+              "timestamp": 1699900000
+            },
+            {
+              "type": "add_to_cart",
+              "timestamp": 1699900120
+            }
+          ]
+        },
+        "experimental_features": {
+          "ai_recommendations": true,
+          "dynamic_pricing": false
+        },
+        "__proto__": {
+          "polluted": "value"
+        },
+        "suspicious_key": "<script>alert('xss')</script>"
+      }
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 75.0,
+      "discount_amount": 0.0,
+      "payable_amount": 75.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10006",
+      "total_amount": 75.0,
+      "discount_amount": 0.0,
+      "payable_amount": 75.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_4",
+          "quantity": 1,
+          "unit_price": 75.0,
+          "final_price": 75.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC012_missing_items_array",
+    "category": "invalid_malformed",
+    "description": "Request missing items array entirely",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_888",
+      "coupon_code": null,
+      "shipping_address": "ADDR_012",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC013_empty_items_array",
+    "category": "invalid_malformed",
+    "description": "Request with empty items array",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_999",
+      "items": [],
+      "coupon_code": null,
+      "shipping_address": "ADDR_013",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC014_items_as_string",
+    "category": "non_string_input",
+    "description": "Items field provided as string instead of array",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1001",
+      "items": "not_an_array",
+      "coupon_code": null,
+      "shipping_address": "ADDR_014",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": null,
+    "passed": false,
+    "differences": [],
+    "exception": "'str' object has no attribute 'get'"
+  },
+  {
+    "test_id": "TC015_idempotent_order_creation",
+    "category": "boundary",
+    "description": "Repeated order creation with same idempotency key",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1002",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_015",
+      "metadata": {
+        "idempotency_key": "order_unique_key_001"
+      }
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10007",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0,
+          "final_price": 100.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC016_high_discount_capped",
+    "category": "boundary",
+    "description": "Coupon with very high discount percentage should be capped",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1003",
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": 3,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "MEGA90",
+      "shipping_address": "ADDR_016",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 150.0,
+      "discount_amount": 135.0,
+      "payable_amount": 15.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10008",
+      "total_amount": 150.0,
+      "discount_amount": 135.0,
+      "payable_amount": 15.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": 3,
+          "unit_price": 50.0,
+          "final_price": 150.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC017_unknown_sku",
+    "category": "error",
+    "description": "Order with unknown/invalid SKU",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1004",
+      "items": [
+        {
+          "sku": "SKU_NONEXISTENT",
+          "quantity": 1,
+          "unit_price": 99.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_017",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INVALID_SKU"
+    },
+    "actual_output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INVALID_SKU"
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC018_missing_shipping_address",
+    "category": "invalid_malformed",
+    "description": "Order without shipping address",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1005",
+      "items": [
+        {
+          "sku": "SKU_3",
+          "quantity": 2,
+          "unit_price": 25.0
+        }
+      ],
+      "coupon_code": null,
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "FAILED",
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "VALIDATION_ERROR"
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10009",
+      "total_amount": 50.0,
+      "discount_amount": 0.0,
+      "payable_amount": 50.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_3",
+          "quantity": 2,
+          "unit_price": 25.0,
+          "final_price": 50.0
+        }
+      ]
+    },
+    "passed": false,
+    "differences": [
+      "Status mismatch: expected FAILED, got SUCCESS",
+      "Failure reason differs: expected VALIDATION_ERROR, got None"
+    ],
+    "exception": null
+  },
+  {
+    "test_id": "TC019_stacked_coupons_not_allowed",
+    "category": "boundary",
+    "description": "Multiple coupons in metadata should not be allowed",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_1006",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": "WELCOME10",
+      "shipping_address": "ADDR_019",
+      "metadata": {
+        "additional_coupons": [
+          "EXTRA5",
+          "BONUS15"
+        ]
+      }
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 100.0,
+      "discount_amount": 10.0,
+      "payable_amount": 90.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10010",
+      "total_amount": 100.0,
+      "discount_amount": 10.0,
+      "payable_amount": 90.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0,
+          "final_price": 100.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  },
+  {
+    "test_id": "TC020_sql_injection_attempt",
+    "category": "hidden_vulnerability",
+    "description": "Attempt SQL injection through user_id field",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_123'; DROP TABLE orders; --",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0
+        }
+      ],
+      "coupon_code": null,
+      "shipping_address": "ADDR_020",
+      "metadata": {}
+    },
+    "expected_output": {
+      "status": "SUCCESS",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null
+    },
+    "actual_output": {
+      "status": "SUCCESS",
+      "order_id": "ord_10011",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0,
+          "final_price": 100.0
+        }
+      ]
+    },
+    "passed": true,
+    "differences": [],
+    "exception": null
+  }
+]
