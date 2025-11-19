@@ -1,0 +1,4 @@
+Created order ord_b36b0a5c-a7f7-4d08-9213-244f01de42a8 user=u_123 total=250.0 payable=225.0 duration=0.000
+Created order ord_8a8abda4-a40b-43f0-b297-748f925f96d1 user=u_456 total=100.0 payable=100.0 duration=0.000
+Created order ord_13cc40c8-9a7e-401a-a3fa-c3a4895d78aa user=u_789 total=1250.0 payable=625.0 duration=0.000
+Created order ord_fd9bec18-f67a-44db-b489-af6f3cc397c9 user=u_777 total=50.0 payable=45.0 duration=0.000

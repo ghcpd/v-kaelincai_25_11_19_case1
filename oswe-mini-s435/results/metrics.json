@@ -1,0 +1,9 @@
+{
+  "accuracy_pre": 1.0,
+  "accuracy_post": 1.0,
+  "regressions": 0,
+  "total": 7,
+  "edge_total": 4,
+  "edge_coverage_pre": 1.0,
+  "edge_coverage_post": 1.0
+}

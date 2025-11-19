@@ -1,0 +1,51 @@
+[
+  {
+    "id": "TC1",
+    "title": "Standard order with valid coupon",
+    "classification": "normal",
+    "input": {"action":"create_order","user_id":"u_123","client_reference":"ref-001","items":[{"sku":"SKU_1","quantity":2,"unit_price":100.0},{"sku":"SKU_2","quantity":1,"unit_price":50.0}],"coupon_code":"WELCOME10","shipping_address":"ADDR_001","metadata":{"source":"app","channel":"mobile","nested":{"trace_id":"t-abc-123"}}},
+    "expected": {"status":"SUCCESS","discount_amount":25.0,"total_amount":250.0,"payable_amount":225.0}
+  },
+  {
+    "id": "TC2",
+    "title": "Minimal single-item order, no coupon",
+    "classification": "boundary",
+    "input": {"action":"create_order","user_id":"u_456","client_reference":"ref-002","items":[{"sku":"SKU_1","quantity":1,"unit_price":100.0}],"shipping_address":"ADDR_002","metadata":{"source":"web"}},
+    "expected": {"status":"SUCCESS","discount_amount":0.0,"total_amount":100.0,"payable_amount":100.0}
+  },
+  {
+    "id": "TC3",
+    "title": "Large order to exercise pricing",
+    "classification": "boundary",
+    "input": {"action":"create_order","user_id":"u_789","client_reference":"ref-003","items":[{"sku":"SKU_1","quantity":10,"unit_price":100.0},{"sku":"SKU_2","quantity":5,"unit_price":50.0}],"coupon_code":"BIGSALE50","shipping_address":"ADDR_003","metadata":{"source":"api"}},
+    "expected": {"status":"SUCCESS","discount_amount":625.0,"total_amount":1250.0,"payable_amount":625.0}
+  },
+  {
+    "id": "TC4",
+    "title": "Invalid input: missing user_id and items",
+    "classification": "invalid/malformed",
+    "input": {"action":"create_order","client_reference":"ref-004","coupon_code":12345,"shipping_address":"ADDR_004","metadata":{"source":"api"}},
+    "expected": {"status":"FAILED","failure_reason":"MISSING_REQUIRED_FIELDS"}
+  },
+  {
+    "id": "TC5",
+    "title": "Insufficient inventory for one SKU",
+    "classification": "hidden-vulnerability-related",
+    "input": {"action":"create_order","user_id":"u_234","client_reference":"ref-005","items":[{"sku":"SKU_1","quantity":1000,"unit_price":100.0}],"shipping_address":"ADDR_005","metadata":{"source":"app"}},
+    "expected": {"status":"FAILED","failure_reason":"INSUFFICIENT_INVENTORY"}
+  },
+  {
+    "id": "TC6",
+    "title": "Price mismatch: client price lower than server price",
+    "classification": "non-string input",
+    "input": {"action":"create_order","user_id":"u_555","client_reference":"ref-006","items":[{"sku":"SKU_1","quantity":1,"unit_price":1.0}],"shipping_address":"ADDR_006","metadata":{"source":"api"}},
+    "expected": {"status":"FAILED","failure_reason":"PRICE_MISMATCH"}
+  },
+  {
+    "id": "TC7",
+    "title": "Idempotent creation: repeated request with same client_reference",
+    "classification": "concurrency/idempotency",
+    "input": {"action":"create_order","user_id":"u_777","client_reference":"ref-007","items":[{"sku":"SKU_2","quantity":1,"unit_price":50.0}],"coupon_code":"WELCOME10","shipping_address":"ADDR_007","metadata":{"source":"web"}},
+    "expected": {"status":"SUCCESS","discount_amount":5.0,"total_amount":50.0,"payable_amount":45.0}
+  }
+]

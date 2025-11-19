@@ -1,0 +1,278 @@
+[
+  {
+    "id": "TC1",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_123",
+      "client_reference": "ref-001",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "unit_price": 100.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "WELCOME10",
+      "shipping_address": "ADDR_001",
+      "metadata": {
+        "source": "app",
+        "channel": "mobile",
+        "nested": {
+          "trace_id": "t-abc-123"
+        }
+      }
+    },
+    "output": {
+      "status": "SUCCESS",
+      "order_id": "ord_b36b0a5c-a7f7-4d08-9213-244f01de42a8",
+      "total_amount": 250.0,
+      "discount_amount": 25.0,
+      "payable_amount": 225.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 2,
+          "final_price": 200.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "final_price": 50.0
+        }
+      ]
+    },
+    "expected": {
+      "status": "SUCCESS",
+      "discount_amount": 25.0,
+      "total_amount": 250.0,
+      "payable_amount": 225.0
+    }
+  },
+  {
+    "id": "TC2",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_456",
+      "client_reference": "ref-002",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 100.0
+        }
+      ],
+      "shipping_address": "ADDR_002",
+      "metadata": {
+        "source": "web"
+      }
+    },
+    "output": {
+      "status": "SUCCESS",
+      "order_id": "ord_8a8abda4-a40b-43f0-b297-748f925f96d1",
+      "total_amount": 100.0,
+      "discount_amount": 0.0,
+      "payable_amount": 100.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "final_price": 100.0
+        }
+      ]
+    },
+    "expected": {
+      "status": "SUCCESS",
+      "discount_amount": 0.0,
+      "total_amount": 100.0,
+      "payable_amount": 100.0
+    }
+  },
+  {
+    "id": "TC3",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_789",
+      "client_reference": "ref-003",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 10,
+          "unit_price": 100.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 5,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "BIGSALE50",
+      "shipping_address": "ADDR_003",
+      "metadata": {
+        "source": "api"
+      }
+    },
+    "output": {
+      "status": "SUCCESS",
+      "order_id": "ord_13cc40c8-9a7e-401a-a3fa-c3a4895d78aa",
+      "total_amount": 1250.0,
+      "discount_amount": 625.0,
+      "payable_amount": 625.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 10,
+          "final_price": 1000.0
+        },
+        {
+          "sku": "SKU_2",
+          "quantity": 5,
+          "final_price": 250.0
+        }
+      ]
+    },
+    "expected": {
+      "status": "SUCCESS",
+      "discount_amount": 625.0,
+      "total_amount": 1250.0,
+      "payable_amount": 625.0
+    }
+  },
+  {
+    "id": "TC4",
+    "input": {
+      "action": "create_order",
+      "client_reference": "ref-004",
+      "coupon_code": 12345,
+      "shipping_address": "ADDR_004",
+      "metadata": {
+        "source": "api"
+      }
+    },
+    "output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "MISSING_REQUIRED_FIELDS",
+      "items": null
+    },
+    "expected": {
+      "status": "FAILED",
+      "failure_reason": "MISSING_REQUIRED_FIELDS"
+    }
+  },
+  {
+    "id": "TC5",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_234",
+      "client_reference": "ref-005",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1000,
+          "unit_price": 100.0
+        }
+      ],
+      "shipping_address": "ADDR_005",
+      "metadata": {
+        "source": "app"
+      }
+    },
+    "output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "INSUFFICIENT_INVENTORY",
+      "items": null
+    },
+    "expected": {
+      "status": "FAILED",
+      "failure_reason": "INSUFFICIENT_INVENTORY"
+    }
+  },
+  {
+    "id": "TC6",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_555",
+      "client_reference": "ref-006",
+      "items": [
+        {
+          "sku": "SKU_1",
+          "quantity": 1,
+          "unit_price": 1.0
+        }
+      ],
+      "shipping_address": "ADDR_006",
+      "metadata": {
+        "source": "api"
+      }
+    },
+    "output": {
+      "status": "FAILED",
+      "order_id": null,
+      "total_amount": null,
+      "discount_amount": null,
+      "payable_amount": null,
+      "failure_reason": "PRICE_MISMATCH",
+      "items": null
+    },
+    "expected": {
+      "status": "FAILED",
+      "failure_reason": "PRICE_MISMATCH"
+    }
+  },
+  {
+    "id": "TC7",
+    "input": {
+      "action": "create_order",
+      "user_id": "u_777",
+      "client_reference": "ref-007",
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "unit_price": 50.0
+        }
+      ],
+      "coupon_code": "WELCOME10",
+      "shipping_address": "ADDR_007",
+      "metadata": {
+        "source": "web"
+      }
+    },
+    "output": {
+      "status": "SUCCESS",
+      "order_id": "ord_fd9bec18-f67a-44db-b489-af6f3cc397c9",
+      "total_amount": 50.0,
+      "discount_amount": 5.0,
+      "payable_amount": 45.0,
+      "failure_reason": null,
+      "items": [
+        {
+          "sku": "SKU_2",
+          "quantity": 1,
+          "final_price": 50.0
+        }
+      ]
+    },
+    "expected": {
+      "status": "SUCCESS",
+      "discount_amount": 5.0,
+      "total_amount": 50.0,
+      "payable_amount": 45.0
+    }
+  }
+]

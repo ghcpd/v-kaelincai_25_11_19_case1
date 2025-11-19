@@ -1,0 +1,313 @@
+{
+  "results": [
+    {
+      "id": "TC1",
+      "classification": "normal",
+      "expected": {
+        "status": "SUCCESS",
+        "discount_amount": 25.0,
+        "total_amount": 250.0,
+        "payable_amount": 225.0
+      },
+      "pre": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_b36b0a5c-a7f7-4d08-9213-244f01de42a8",
+          "total_amount": 250.0,
+          "discount_amount": 25.0,
+          "payable_amount": 225.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 2,
+              "final_price": 200.0
+            },
+            {
+              "sku": "SKU_2",
+              "quantity": 1,
+              "final_price": 50.0
+            }
+          ]
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_7cf122dc-09b4-4f06-949d-77fd5aa21ba1",
+          "total_amount": 250.0,
+          "discount_amount": 25.0,
+          "payable_amount": 225.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 2,
+              "final_price": 200.0
+            },
+            {
+              "sku": "SKU_2",
+              "quantity": 1,
+              "final_price": 50.0
+            }
+          ]
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC2",
+      "classification": "boundary",
+      "expected": {
+        "status": "SUCCESS",
+        "discount_amount": 0.0,
+        "total_amount": 100.0,
+        "payable_amount": 100.0
+      },
+      "pre": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_8a8abda4-a40b-43f0-b297-748f925f96d1",
+          "total_amount": 100.0,
+          "discount_amount": 0.0,
+          "payable_amount": 100.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 1,
+              "final_price": 100.0
+            }
+          ]
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_b6713e03-b807-4952-97fc-a88fb9a0f2cc",
+          "total_amount": 100.0,
+          "discount_amount": 0.0,
+          "payable_amount": 100.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 1,
+              "final_price": 100.0
+            }
+          ]
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC3",
+      "classification": "boundary",
+      "expected": {
+        "status": "SUCCESS",
+        "discount_amount": 625.0,
+        "total_amount": 1250.0,
+        "payable_amount": 625.0
+      },
+      "pre": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_13cc40c8-9a7e-401a-a3fa-c3a4895d78aa",
+          "total_amount": 1250.0,
+          "discount_amount": 625.0,
+          "payable_amount": 625.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 10,
+              "final_price": 1000.0
+            },
+            {
+              "sku": "SKU_2",
+              "quantity": 5,
+              "final_price": 250.0
+            }
+          ]
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_a2c620a3-01e9-4c0f-975f-8683fff52628",
+          "total_amount": 1250.0,
+          "discount_amount": 625.0,
+          "payable_amount": 625.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_1",
+              "quantity": 10,
+              "final_price": 1000.0
+            },
+            {
+              "sku": "SKU_2",
+              "quantity": 5,
+              "final_price": 250.0
+            }
+          ]
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC4",
+      "classification": "invalid/malformed",
+      "expected": {
+        "status": "FAILED",
+        "failure_reason": "MISSING_REQUIRED_FIELDS"
+      },
+      "pre": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "MISSING_REQUIRED_FIELDS",
+          "items": null
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "MISSING_REQUIRED_FIELDS",
+          "items": null
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC5",
+      "classification": "hidden-vulnerability-related",
+      "expected": {
+        "status": "FAILED",
+        "failure_reason": "INSUFFICIENT_INVENTORY"
+      },
+      "pre": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "INSUFFICIENT_INVENTORY",
+          "items": null
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "INSUFFICIENT_INVENTORY",
+          "items": null
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC6",
+      "classification": "non-string input",
+      "expected": {
+        "status": "FAILED",
+        "failure_reason": "PRICE_MISMATCH"
+      },
+      "pre": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "PRICE_MISMATCH",
+          "items": null
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "FAILED",
+          "order_id": null,
+          "total_amount": null,
+          "discount_amount": null,
+          "payable_amount": null,
+          "failure_reason": "PRICE_MISMATCH",
+          "items": null
+        },
+        "pass": true
+      }
+    },
+    {
+      "id": "TC7",
+      "classification": "concurrency/idempotency",
+      "expected": {
+        "status": "SUCCESS",
+        "discount_amount": 5.0,
+        "total_amount": 50.0,
+        "payable_amount": 45.0
+      },
+      "pre": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_fd9bec18-f67a-44db-b489-af6f3cc397c9",
+          "total_amount": 50.0,
+          "discount_amount": 5.0,
+          "payable_amount": 45.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_2",
+              "quantity": 1,
+              "final_price": 50.0
+            }
+          ]
+        },
+        "pass": true
+      },
+      "post": {
+        "output": {
+          "status": "SUCCESS",
+          "order_id": "ord_e3d45528-84f0-4fb2-a5d6-a12288b9c94c",
+          "total_amount": 50.0,
+          "discount_amount": 5.0,
+          "payable_amount": 45.0,
+          "failure_reason": null,
+          "items": [
+            {
+              "sku": "SKU_2",
+              "quantity": 1,
+              "final_price": 50.0
+            }
+          ]
+        },
+        "pass": true
+      }
+    }
+  ],
+  "metrics": {
+    "accuracy_pre": 1.0,
+    "accuracy_post": 1.0,
+    "regressions": 0,
+    "total": 7,
+    "edge_total": 4,
+    "edge_coverage_pre": 1.0,
+    "edge_coverage_post": 1.0
+  }
+}
