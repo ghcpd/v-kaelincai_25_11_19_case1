@@ -1,0 +1,8 @@
+{
+  "accuracy_pre": 1.0,
+  "accuracy_post": 1.0,
+  "edge_case_coverage_pre": 1.0,
+  "edge_case_coverage_post": 1.0,
+  "regression_count": 0,
+  "total_cases": 10
+}
