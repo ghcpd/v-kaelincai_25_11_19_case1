@@ -1,0 +1,7 @@
+{
+  "WELCOME10": {"type": "percent", "value": 0.10, "max_discount": 50.0, "expired": false},
+  "FIXED5": {"type": "fixed", "value": 5.0, "max_discount": 5.0, "expired": false},
+  "HIGH50": {"type": "percent", "value": 0.50, "max_discount": 100.0, "expired": false},
+  "EXPIRED": {"type": "percent", "value": 0.20, "max_discount": 30.0, "expired": true},
+  "ZERO": {"type": "percent", "value": 0.0, "max_discount": 0.0, "expired": false}
+}
