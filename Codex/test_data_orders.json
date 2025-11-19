@@ -1,0 +1,326 @@
+[
+  {
+    "name": "normal_valid_coupon",
+    "classification": "normal",
+    "description": "Standard happy-path order with percentage coupon and nested metadata",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_123",
+        "items": [
+          {"sku": "SKU_1", "quantity": 2, "unit_price": 100.0},
+          {"sku": "SKU_2", "quantity": 1, "unit_price": 50.0}
+        ],
+        "coupon_code": "WELCOME10",
+        "shipping_address": "ADDR_001",
+        "metadata": {
+          "source": "app",
+          "channel": "mobile",
+          "nested": {"trace_id": "t-abc-123"}
+        }
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 250.0,
+        "discount_amount": 25.0,
+        "payable_amount": 225.0,
+        "failure_reason": null,
+        "items": [
+          {"sku": "SKU_1", "quantity": 2, "final_price": 200.0},
+          {"sku": "SKU_2", "quantity": 1, "final_price": 50.0}
+        ]
+      }
+    ],
+    "expected_baseline_note": "Baseline matches expected behavior."
+  },
+  {
+    "name": "boundary_minimal_no_coupon",
+    "classification": "boundary",
+    "description": "Smallest valid order with one item and shipping fee application",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_min",
+        "items": [{"sku": "SKU_4", "quantity": 1, "unit_price": 15.0}],
+        "shipping_address": "ADDR_002",
+        "metadata": {"source": "web"}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 25.0,
+        "discount_amount": 0.0,
+        "payable_amount": 25.0,
+        "failure_reason": null,
+        "items": [{"sku": "SKU_4", "quantity": 1, "final_price": 15.0}]
+      }
+    ],
+    "expected_baseline_note": "Baseline historically double-charged shipping; test ensures fix."
+  },
+  {
+    "name": "large_bulk_discount_cap",
+    "classification": "boundary",
+    "description": "Large cart with amount coupon and zero shipping fee",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_bulk",
+        "items": [
+          {"sku": "SKU_3", "quantity": 2, "unit_price": 250.0},
+          {"sku": "SKU_1", "quantity": 1, "unit_price": 100.0}
+        ],
+        "coupon_code": "VIP50",
+        "shipping_address": "ADDR_003",
+        "metadata": {"channel": "partner"}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 600.0,
+        "discount_amount": 50.0,
+        "payable_amount": 550.0,
+        "failure_reason": null,
+        "items": [
+          {"sku": "SKU_3", "quantity": 2, "final_price": 500.0},
+          {"sku": "SKU_1", "quantity": 1, "final_price": 100.0}
+        ]
+      }
+    ],
+    "expected_baseline_note": "Baseline must handle amount discounts consistently."
+  },
+  {
+    "name": "invalid_missing_user",
+    "classification": "invalid/malformed",
+    "description": "Missing user_id should trigger validation failure",
+    "payloads": [
+      {
+        "action": "create_order",
+        "items": [{"sku": "SKU_1", "quantity": 1, "unit_price": 100.0}],
+        "shipping_address": "ADDR_004",
+        "metadata": {}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "FAILED",
+        "order_id": null,
+        "total_amount": null,
+        "discount_amount": null,
+        "payable_amount": null,
+        "failure_reason": "INVALID_USER",
+        "items": []
+      }
+    ],
+    "expected_baseline_note": "Baseline previously returned generic errors; we now expect consistent code."
+  },
+  {
+    "name": "insufficient_inventory",
+    "classification": "hidden-vulnerability-related",
+    "description": "Requesting more units than available stock",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_oos",
+        "items": [{"sku": "SKU_3", "quantity": 10, "unit_price": 250.0}],
+        "shipping_address": "ADDR_005",
+        "metadata": {}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "FAILED",
+        "order_id": null,
+        "total_amount": null,
+        "discount_amount": null,
+        "payable_amount": null,
+        "failure_reason": "INSUFFICIENT_INVENTORY",
+        "items": []
+      }
+    ],
+    "expected_baseline_note": "Baseline sometimes reduced inventory before failing; monitor regression."
+  },
+  {
+    "name": "price_mismatch_case",
+    "classification": "hidden-vulnerability-related",
+    "description": "Client tampering with price must be rejected",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_price",
+        "items": [{"sku": "SKU_1", "quantity": 1, "unit_price": 90.0}],
+        "shipping_address": "ADDR_006",
+        "metadata": {"source": "app"}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "FAILED",
+        "order_id": null,
+        "total_amount": null,
+        "discount_amount": null,
+        "payable_amount": null,
+        "failure_reason": "PRICE_MISMATCH",
+        "items": []
+      }
+    ],
+    "expected_baseline_note": "Baseline historically accepted mismatched prices; ensure detection."
+  },
+  {
+    "name": "coupon_invalid_type_non_string",
+    "classification": "non-string input",
+    "description": "Numeric coupon code should produce a validation error",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_coupon",
+        "items": [{"sku": "SKU_2", "quantity": 1, "unit_price": 50.0}],
+        "coupon_code": 12345,
+        "shipping_address": "ADDR_007",
+        "metadata": {}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "FAILED",
+        "order_id": null,
+        "total_amount": null,
+        "discount_amount": null,
+        "payable_amount": null,
+        "failure_reason": "INVALID_COUPON_TYPE",
+        "items": []
+      }
+    ],
+    "expected_baseline_note": "Baseline converted non-strings implicitly; new validation is stricter."
+  },
+  {
+    "name": "complex_metadata_nested",
+    "classification": "complex-nested",
+    "description": "Deep metadata with unexpected keys should not break processing",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_meta",
+        "items": [
+          {"sku": "SKU_2", "quantity": 2, "unit_price": 50.0},
+          {"sku": "SKU_4", "quantity": 3, "unit_price": 15.0}
+        ],
+        "coupon_code": "FREESHIP",
+        "shipping_address": "ADDR_008",
+        "metadata": {
+          "source": "ivr",
+          "nested": {
+            "suspicious": [1, 2, {"level": ["deep", {"key": "value"}]}],
+            "order_ref": "meta-001"
+          },
+          "unknown": {"key": "??"}
+        }
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 155.0,
+        "discount_amount": 10.0,
+        "payable_amount": 145.0,
+        "failure_reason": null,
+        "items": [
+          {"sku": "SKU_2", "quantity": 2, "final_price": 100.0},
+          {"sku": "SKU_4", "quantity": 3, "final_price": 45.0}
+        ]
+      }
+    ],
+    "expected_baseline_note": "Baseline often exploded on nested metadata; confirm resilience."
+  },
+  {
+    "name": "idempotent_repeat",
+    "classification": "concurrency",
+    "description": "Repeated payloads with client reference should be idempotent",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_repeat",
+        "items": [{"sku": "SKU_1", "quantity": 1, "unit_price": 100.0}],
+        "shipping_address": "ADDR_009",
+        "metadata": {"client_reference": "dup-100"}
+      },
+      {
+        "action": "create_order",
+        "user_id": "u_repeat",
+        "items": [{"sku": "SKU_1", "quantity": 1, "unit_price": 100.0}],
+        "shipping_address": "ADDR_009",
+        "metadata": {"client_reference": "dup-100"}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 110.0,
+        "discount_amount": 0.0,
+        "payable_amount": 110.0,
+        "failure_reason": null,
+        "items": [{"sku": "SKU_1", "quantity": 1, "final_price": 100.0}]
+      },
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 110.0,
+        "discount_amount": 0.0,
+        "payable_amount": 110.0,
+        "failure_reason": null,
+        "items": [{"sku": "SKU_1", "quantity": 1, "final_price": 100.0}]
+      }
+    ],
+    "expected_baseline_note": "Baseline deduplicates requests using cached responses."
+  },
+  {
+    "name": "parallel_inventory_pressure",
+    "classification": "hidden-vulnerability-related",
+    "description": "Two quick orders for the same scarce SKU, second should fail",
+    "payloads": [
+      {
+        "action": "create_order",
+        "user_id": "u_fast1",
+        "items": [{"sku": "SKU_3", "quantity": 3, "unit_price": 250.0}],
+        "shipping_address": "ADDR_010",
+        "metadata": {"source": "bot"}
+      },
+      {
+        "action": "create_order",
+        "user_id": "u_fast2",
+        "items": [{"sku": "SKU_3", "quantity": 3, "unit_price": 250.0}],
+        "shipping_address": "ADDR_011",
+        "metadata": {"source": "bot"}
+      }
+    ],
+    "expected_post": [
+      {
+        "status": "SUCCESS",
+        "order_id": "ord_10000",
+        "total_amount": 750.0,
+        "discount_amount": 0.0,
+        "payable_amount": 750.0,
+        "failure_reason": null,
+        "items": [{"sku": "SKU_3", "quantity": 3, "final_price": 750.0}]
+      },
+      {
+        "status": "FAILED",
+        "order_id": null,
+        "total_amount": null,
+        "discount_amount": null,
+        "payable_amount": null,
+        "failure_reason": "INSUFFICIENT_INVENTORY",
+        "items": []
+      }
+    ],
+    "expected_baseline_note": "Baseline previously allowed second order to continue despite negative inventory."
+  }
+]
